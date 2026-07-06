@@ -8,9 +8,9 @@ import i18next from "i18next";
 import maplibregl, { LngLat, type MapOptions } from "maplibre-gl";
 import {
   checkLocations,
-  ensureLocationsScouted,
   loadGame,
   moveGameState,
+  onLocationsChecked,
   receiveItems,
   saveGame,
 } from "./gameplay";
@@ -23,6 +23,7 @@ import {
   DEFAULT_OVERPASS_QUERY,
   game_data,
   game_state,
+  LONG_MACGUFFIN_ITEMS,
   OLD_QUERY_DIGESTS,
   PREFS_KEY,
   prefs,
@@ -178,10 +179,12 @@ function doLogin(thenShowMap: boolean) {
       // they depend on information loaded in loadGame, and during initial connection, those events
       // are fired before we call loadGame here. So we need to call the functions here ourselves
       // after loadGame.
-      ensureLocationsScouted(client.room.checkedLocations);
+      onLocationsChecked(client.room.checkedLocations);
       receiveItems(
-        client.items.received.filter((i) =>
-          TRAP_ITEMS.includes(i.id as ItemType),
+        client.items.received.filter(
+          (i) =>
+            TRAP_ITEMS.includes(i.id as ItemType) ||
+            LONG_MACGUFFIN_ITEMS.includes(i.id as ItemType),
         ),
       );
 

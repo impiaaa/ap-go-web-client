@@ -137,13 +137,6 @@ export function checkLocations(coords: LngLat) {
   if (checks && checks.length > 0) {
     console.log("Checking locations:", checks);
     client.check(...checks);
-
-    if (
-      client.room.missingLocations.length === 0 &&
-      slot_data?.goal === Goal.Allsanity
-    ) {
-      client.goal();
-    }
   }
 }
 
@@ -257,7 +250,7 @@ export function loadGame() {
   return false;
 }
 
-export function ensureLocationsScouted(locations: number[]) {
+export function onLocationsChecked(locations: number[]) {
   if (!slot_data) {
     // Haven't loaded the saved game yet
     return;
@@ -272,6 +265,13 @@ export function ensureLocationsScouted(locations: number[]) {
   if (unscouted_locations.length > 0) {
     console.log("Scouting checked locations:", unscouted_locations);
     client.scout(unscouted_locations);
+  }
+  // Check for allsanity goal
+  if (
+    client.room.missingLocations.length === 0 &&
+    slot_data.goal === Goal.Allsanity
+  ) {
+    client.goal();
   }
 }
 
@@ -294,7 +294,7 @@ export function setUpGameplay() {
     }
   });
   client.items.on("itemsReceived", receiveItems);
-  client.room.on("locationsChecked", ensureLocationsScouted);
+  client.room.on("locationsChecked", onLocationsChecked);
   client.socket.on("locationInfo", (location_info) => {
     location_info.locations.forEach((item) => {
       game_data.scouted_locations.set(item.location, item);
