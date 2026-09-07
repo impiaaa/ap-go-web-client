@@ -39,7 +39,20 @@ import {
   updateMapLocationError,
 } from "./map";
 import { preloadAudio } from "./notifs";
-import { type APGoSlotData, GameState, type ItemType } from "./types";
+import { bindPlayAreaEditor } from "./play-area-ui";
+import {
+  isValidPolygon,
+  polygonCenter,
+} from "./play-area";
+import {
+  AREA_MODES,
+  type APGoSlotData,
+  type AreaMode,
+  GameState,
+  type ItemType,
+  SPEED_MODES,
+  type SpeedMode,
+} from "./types";
 import { roundCoordinates } from "./utils";
 
 const setup_form = document.forms.namedItem("connect-form")!;
@@ -107,6 +120,11 @@ export function startTracking() {
   watch_id = navigator.geolocation.watchPosition(
     geoLocationUpdate,
     geoLocationError,
+    {
+      enableHighAccuracy: true,
+      maximumAge: 0,
+      timeout: 15000,
+    },
   );
 }
 
@@ -124,6 +142,13 @@ function doLogin(thenShowMap: boolean) {
   const password = setup_form.elements.namedItem(
     "password",
   ) as HTMLInputElement;
+
+  if (prefs.area_mode === "polygon" && !isValidPolygon(prefs.polygon)) {
+    setConnectionError(
+      i18next.t("connect.error.no-polygon", "Draw a play-area polygon"),
+    );
+    return;
+  }
 
   if (!prefs.home) {
     setConnectionError(
@@ -262,30 +287,18 @@ function geoLocationUpdate(location: GeolocationPosition) {
 }
 
 function geoLocationError(error: GeolocationPositionError) {
-  let message = error.message;
-  if (error.code === GeolocationPositionError.PERMISSION_DENIED) {
-    message += "\n";
-    message += i18next.t(
-      "connect.geolocation-error.reload",
-      "Please reload and reconnect.",
-    );
-    alert(message);
-  } else {
-    message += "\n";
-    message += i18next.t(
-      "connect.geolocation-error.cheat",
-      "Enable cheat mode?",
-    );
-    if (confirm(message)) {
-      localStorage.setItem("cheat", "true");
-      location.reload();
-    }
+  if (error.code !== GeolocationPositionError.PERMISSION_DENIED) {
+    console.warn("GPS update failed:", error.message);
+    return;
   }
-  // TODO: attempt to restart tracking
-  // - what error code is when the app is backgrounded & comes back?
-  //   do we just stop getting updates, so need our own timeout?
-  // - check what MapLibre does
-  // - after N retries, disconnect
+  let message = error.message;
+  message += "\n";
+  message += i18next.t(
+    "connect.geolocation-error.reload",
+    "Please reload and reconnect.",
+  );
+  alert(message);
+  stopTracking();
   moveGameState(GameState.ReadyNotTracking);
   setConnectionMessage(i18next.t("connect.error.tracking", "Lost tracking"));
   updateMapLocationError(error);
@@ -360,6 +373,7 @@ function setUpSetHomeMap() {
   map.addControl(new maplibregl.GeolocateControl({}));
 
   const overlay = document.createElement("div");
+  overlay.id = "set-home-crosshair";
 
   const xhair = document.createElement("div");
   xhair.classList.add("crosshair");
@@ -383,12 +397,22 @@ function setUpSetHomeMap() {
     xhair.style.setProperty("top", `${center.y}px`);
   });
 
+  const editor = bindPlayAreaEditor(map);
+
   const set_home_dialog = document.getElementById(
     "set-home-dialog",
   ) as HTMLDialogElement;
 
   document.getElementById("save-home")?.addEventListener("click", () => {
-    prefs.home = roundCoordinates(map.getCenter());
+    const result = editor.save();
+    if (typeof result === "string") {
+      const hint = document.getElementById("set-home-hint");
+      if (hint) hint.textContent = result;
+      return;
+    }
+    prefs.area_mode = result.area_mode;
+    prefs.home = result.home;
+    prefs.polygon = result.polygon;
     set_home_button.classList.remove("invalid");
     setUpHomeMarker();
     set_home_dialog.close();
@@ -597,6 +621,33 @@ export function setUpConnectPage() {
         prefs.home = roundCoordinates(home_json as [number, number]);
       }
 
+      const area_mode_json = prefs_json.area_mode;
+      if (
+        typeof area_mode_json === "string" &&
+        (AREA_MODES as readonly string[]).includes(area_mode_json)
+      ) {
+        prefs.area_mode = area_mode_json as AreaMode;
+      }
+
+      const polygon_json = prefs_json.polygon;
+      if (Array.isArray(polygon_json) && polygon_json.length >= 3) {
+        const parsed = polygon_json
+          .filter(
+            (vertex): vertex is [number, number] =>
+              Array.isArray(vertex) &&
+              vertex.length === 2 &&
+              typeof vertex[0] === "number" &&
+              typeof vertex[1] === "number",
+          )
+          .map((vertex) => roundCoordinates(vertex));
+        if (parsed.length >= 3) {
+          prefs.polygon = parsed;
+          if (prefs.area_mode === "polygon") {
+            prefs.home = polygonCenter(parsed);
+          }
+        }
+      }
+
       const overpass_server_json = prefs_json.overpass_server;
       if (overpass_server_json && typeof overpass_server_json === "string") {
         prefs.overpass_server = overpass_server_json;
@@ -636,6 +687,14 @@ export function setUpConnectPage() {
       const show_checked_locations_json = prefs_json.show_checked_locations;
       if (typeof show_checked_locations_json === "boolean") {
         prefs.show_checked_locations = show_checked_locations_json;
+      }
+
+      const speed_mode_json = prefs_json.speed_mode;
+      if (
+        typeof speed_mode_json === "string" &&
+        (SPEED_MODES as readonly string[]).includes(speed_mode_json)
+      ) {
+        prefs.speed_mode = speed_mode_json as SpeedMode;
       }
 
       const countdown_vox_json = prefs_json.countdown_vox;
@@ -709,7 +768,10 @@ export function setUpConnectPage() {
     }
   });
 
-  if (!prefs.home) {
+  if (
+    !prefs.home ||
+    (prefs.area_mode === "polygon" && !isValidPolygon(prefs.polygon))
+  ) {
     set_home_button.classList.add("invalid");
   }
 

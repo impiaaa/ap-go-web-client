@@ -22,6 +22,7 @@ import {
   SCOUTING_DISTANCE_BASE_M,
   SCOUTING_DISTANCE_INCREMENT_M,
   SHORT_MACGUFFIN_ITEMS,
+  SPEED_MODE_MULTIPLIER,
   setGameState,
   setGeneratorInternal,
   slot_data,
@@ -46,29 +47,35 @@ export function getKeyProgress(): number {
     .length;
 }
 
+function speedModeMultiplier(): number {
+  return SPEED_MODE_MULTIPLIER[prefs.speed_mode];
+}
+
 export function getScoutingDistance(): number {
   return (
-    client.items.received.filter(
+    (client.items.received.filter(
       (item) => item.id === ItemType.ScoutingDistance,
     ).length *
       SCOUTING_DISTANCE_INCREMENT_M +
-    SCOUTING_DISTANCE_BASE_M
+      SCOUTING_DISTANCE_BASE_M) *
+    speedModeMultiplier()
   );
 }
 
 export function getCollectionDistance(): number {
   return (
-    client.items.received.filter(
+    (client.items.received.filter(
       (item) => item.id === ItemType.CollectionDistance,
     ).length *
       COLLECTION_DISTANCE_INCREMENT_M +
-    COLLECTION_DISTANCE_BASE_M
+      COLLECTION_DISTANCE_BASE_M) *
+    speedModeMultiplier()
   );
 }
 
 let last_known_location: LngLat | undefined;
 
-function checkLastKnownLocation() {
+export function checkLastKnownLocation() {
   if (last_known_location) {
     checkLocations(last_known_location);
   }

@@ -24,9 +24,11 @@ import {
   KeyDisplayControl,
   MacguffinDisplayControl,
   MyGeolocateControl,
+  SpeedModeControl,
 } from "./map-controls";
 import marker_svg from "./marker.svg?raw";
 import { GameState } from "./types";
+import { applyPlayAreaOverlay } from "./play-area-ui";
 import { styleItemElement } from "./utils";
 
 const icon_parser = new DOMParser();
@@ -354,10 +356,16 @@ function lateSetUpMap() {
   );
 
   setUpHomeMarker();
+  game_map.on("styledata", () => {
+    if (game_map?.isStyleLoaded() && !game_map.getSource("play-area-polygon")) {
+      applyPlayAreaOverlay(game_map);
+    }
+  });
   game_map.addControl(new MacguffinDisplayControl());
   game_map.addControl(new KeyDisplayControl());
   geolocate_control = new MyGeolocateControl();
   game_map.addControl(geolocate_control);
+  game_map.addControl(new SpeedModeControl());
   game_map.addControl(new FitMapToPointsControl());
   game_map.addControl(new FilterControl());
 
@@ -533,7 +541,7 @@ export function updateCircleCenters(lng: number, lat: number) {
     ?.setData(fog_of_war_geojson, false);
 }
 
-function updateCircleRadii() {
+export function updateCircleRadii() {
   circles_geojson.features[0].properties!.radius = getCollectionDistance();
   circles_geojson.features[1].properties!.radius = getScoutingDistance();
   game_map
@@ -631,7 +639,7 @@ export function setUpHomeMarker() {
   if (!game_map) {
     return;
   }
-  if (!game_map.loaded) {
+  if (!game_map.loaded()) {
     game_map.once("load", setUpHomeMarker);
     return;
   }
@@ -647,6 +655,7 @@ export function setUpHomeMarker() {
     home_marker.setLngLat(prefs.home);
     home_marker.addTo(game_map);
   }
+  applyPlayAreaOverlay(game_map);
 }
 
 export function setUpMapLocations() {

@@ -27,6 +27,43 @@ dialog .map-container {
   flex-grow: 1;
 }
 
+.set-home-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.set-home-toolbar label {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+#polygon-tools {
+  display: contents;
+}
+
+#set-home-hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.polygon-vertex {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  cursor: grab;
+}
+
+.polygon-vertex.first {
+  background: var(--tertiary);
+}
+
 dialog img {
   flex-grow: 1;
   flex-basis: 0;

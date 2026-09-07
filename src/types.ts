@@ -4,6 +4,12 @@ export type Trip = {
   speed_tier: number;
 };
 
+export const SPEED_MODES = ["walk", "run", "bike"] as const;
+export type SpeedMode = (typeof SPEED_MODES)[number];
+
+export const AREA_MODES = ["radius", "polygon"] as const;
+export type AreaMode = (typeof AREA_MODES)[number];
+
 export enum Goal {
   OneHardTravel = 0,
   Allsanity = 1,

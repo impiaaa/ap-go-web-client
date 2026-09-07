@@ -1,6 +1,13 @@
 import { type Internal, SubgraphSelection } from "@pkgs/gen/gen";
 import { Client, type NetworkItem } from "archipelago.js";
-import { type APGoSlotData, GameState, ItemType } from "./types";
+import type { LngLatPair } from "./play-area";
+import {
+  type APGoSlotData,
+  type AreaMode,
+  GameState,
+  ItemType,
+  type SpeedMode,
+} from "./types";
 
 export const DATAPACKAGE_KEY = "datapackage_cache";
 export const PREFS_KEY = "connection_info";
@@ -12,6 +19,11 @@ export const SCOUTING_DISTANCE_BASE_M = 30;
 export const SCOUTING_DISTANCE_INCREMENT_M = 15;
 export const COLLECTION_DISTANCE_BASE_M = 20;
 export const COLLECTION_DISTANCE_INCREMENT_M = 10;
+export const SPEED_MODE_MULTIPLIER: Record<SpeedMode, number> = {
+  walk: 1,
+  run: 1.5,
+  bike: 3,
+};
 export const SHORT_MACGUFFIN_ITEMS = [
   ItemType.MacguffinA,
   ItemType.MacguffinP,
@@ -83,29 +95,35 @@ export const OLD_QUERY_DIGESTS: string[] = [
 ];
 
 export const prefs: {
+  area_mode: AreaMode;
   countdown_vox: string;
   countdown_vox_volume: number;
   home: [number, number] | null;
   overpass_query: string;
   overpass_server: string;
+  polygon: LngLatPair[] | null;
   receive_sfx: string;
   receive_sfx_volume: number;
   send_sfx: string;
   send_sfx_volume: number;
   show_checked_locations: boolean;
+  speed_mode: SpeedMode;
   subgraph_selection: SubgraphSelection;
   trap_duration: number;
 } = {
+  area_mode: "radius",
   countdown_vox: "",
   countdown_vox_volume: 1.0,
   home: null,
   overpass_query: DEFAULT_OVERPASS_QUERY,
   overpass_server: "https://overpass.private.coffee/api/interpreter",
+  polygon: null,
   receive_sfx: "",
   receive_sfx_volume: 0.75,
   send_sfx: "",
   send_sfx_volume: 1.0,
   show_checked_locations: true,
+  speed_mode: "walk",
   subgraph_selection: SubgraphSelection.FullGraph,
   trap_duration: 60,
 };

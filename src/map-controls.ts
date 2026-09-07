@@ -2,7 +2,12 @@ import type { ConnectedPacket, Item } from "archipelago.js";
 import i18next from "i18next";
 import maplibregl from "maplibre-gl";
 import { saveConnectInfo, startTracking, stopTracking } from "./connect";
-import { checkLocations, getKeyProgress, moveGameState } from "./gameplay";
+import {
+  checkLastKnownLocation,
+  checkLocations,
+  getKeyProgress,
+  moveGameState,
+} from "./gameplay";
 import {
   COLLECTION_DISTANCE_BASE_M,
   cheat,
@@ -13,8 +18,20 @@ import {
   SHORT_MACGUFFIN_ITEMS,
   slot_data,
 } from "./globals";
-import { fitMapToPoints, setCirclesVisible, updateCircleCenters } from "./map";
-import { type APGoSlotData, GameState, Goal, ItemType } from "./types";
+import {
+  fitMapToPoints,
+  setCirclesVisible,
+  updateCircleCenters,
+  updateCircleRadii,
+} from "./map";
+import {
+  type APGoSlotData,
+  GameState,
+  Goal,
+  ItemType,
+  SPEED_MODES,
+  type SpeedMode,
+} from "./types";
 
 // Source - https://stackoverflow.com/a/2450976
 // Posted by ChristopheD, modified by community. See post 'Timeline' for change history
@@ -774,6 +791,82 @@ export class FilterControl implements maplibregl.IControl {
       this._icon.src = prefs.show_checked_locations
         ? "ctrl-filter.svg"
         : "ctrl-filter-enabled.svg";
+    }
+  }
+}
+
+// Speed-mode icons are Lucide footprints / sport-shoe / bike (ISC).
+// Copyright (c) 2026 Lucide Icons and Contributors.
+// https://github.com/lucide-icons/lucide/blob/main/LICENSE
+const SPEED_MODE_ICON: Record<SpeedMode, string> = {
+  walk: "ctrl-speed-walk.svg",
+  run: "ctrl-speed-run.svg",
+  bike: "ctrl-speed-bike.svg",
+};
+
+export class SpeedModeControl implements maplibregl.IControl {
+  private _container?: HTMLDivElement;
+  private _buttons = new Map<SpeedMode, HTMLButtonElement>();
+
+  onAdd(_map: maplibregl.Map) {
+    this._container = document.createElement("div");
+    this._container.classList.add(
+      "maplibregl-ctrl",
+      "maplibregl-ctrl-group",
+      "speed-mode-control",
+    );
+    for (const mode of SPEED_MODES) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.speedMode = mode;
+      const icon = document.createElement("img");
+      icon.src = SPEED_MODE_ICON[mode];
+      icon.setAttribute("aria-hidden", "true");
+      button.appendChild(icon);
+      button.addEventListener("click", () => this._setMode(mode));
+      this._container.appendChild(button);
+      this._buttons.set(mode, button);
+    }
+    this._sync();
+    return this._container;
+  }
+
+  onRemove() {
+    this._container?.parentNode?.removeChild(this._container);
+    this._buttons.clear();
+  }
+
+  _setMode(mode: SpeedMode) {
+    if (prefs.speed_mode === mode) {
+      return;
+    }
+    prefs.speed_mode = mode;
+    saveConnectInfo();
+    this._sync();
+    updateCircleRadii();
+    checkLastKnownLocation();
+  }
+
+  _sync() {
+    for (const mode of SPEED_MODES) {
+      const button = this._buttons.get(mode);
+      if (!button) continue;
+      const selected = prefs.speed_mode === mode;
+      button.setAttribute("aria-pressed", selected ? "true" : "false");
+      const title = this._titleFor(mode);
+      button.title = title;
+      button.setAttribute("aria-label", title);
+    }
+  }
+
+  _titleFor(mode: SpeedMode) {
+    switch (mode) {
+      case "walk":
+        return i18next.t("map.speed.walk", "Walking (1× range)");
+      case "run":
+        return i18next.t("map.speed.run", "Running (1.5× range)");
+      case "bike":
+        return i18next.t("map.speed.bike", "Cycling (3× range)");
     }
   }
 }

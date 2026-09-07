@@ -56,3 +56,7 @@
   height: 24px;
   margin: 5px;
 }
+
+.speed-mode-control button[aria-pressed="true"] {
+  background-color: var(--secondary-container);
+}

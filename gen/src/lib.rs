@@ -1,4 +1,6 @@
-use ::geo::{ClosestPoint, Coord, Length, LineLocatePoint, LineString, Point};
+use ::geo::{
+    ClosestPoint, Contains, Coord, Length, LineLocatePoint, LineString, Point, Polygon,
+};
 use rand::{Rng, SeedableRng};
 use rstar::primitives::GeomWithData;
 use rstar::{PointDistance, RTree};
@@ -56,6 +58,8 @@ extern "C" {
     pub type GenerateParams;
     #[wasm_bindgen(structural, method, getter)]
     pub fn home(this: &GenerateParams) -> Vec<f64>;
+    #[wasm_bindgen(structural, method, getter)]
+    pub fn polygon(this: &GenerateParams) -> Vec<f64>;
     #[wasm_bindgen(structural, method, getter)]
     pub fn locations(this: &GenerateParams) -> js_sys::Map<js_sys::Number, js_sys::JsString>;
     #[wasm_bindgen(structural, method, getter)]
@@ -455,6 +459,7 @@ pub fn generate(
     };
     let (ref_ecef, ecef_mat) = geo_ref_ecef_mat(&home);
     let geo_mat = ecef_mat.transposed();
+    let clip_polygon = polygon_from_lng_lat(&params.polygon(), &ref_ecef, &ecef_mat);
 
     let mut min_dist = params.slot_data().minimum_distance();
     if min_dist > params.slot_data().maximum_distance() {
@@ -586,6 +591,7 @@ pub fn generate(
             &geo_mat,
             min_dist,
             max_dist,
+            clip_polygon.as_ref(),
         ) {
             let arr: js_sys::Array<js_sys::Number> = js_sys::Array::new_with_length_typed(2);
             arr.set(0, geo_coord.x.into());
@@ -597,6 +603,27 @@ pub fn generate(
     Ok(trip_points)
 }
 
+fn polygon_from_lng_lat(
+    flat: &[f64],
+    ref_ecef: &Coord3d,
+    ecef_mat: &AffineTransform3d,
+) -> Option<Polygon<f64>> {
+    if flat.len() < 6 || flat.len() % 2 != 0 {
+        return None;
+    }
+    let mut coords: Vec<Coord> = flat
+        .chunks_exact(2)
+        .map(|pair| {
+            let enu = geo_to_enu(&(pair[0], pair[1]).into(), ref_ecef, ecef_mat);
+            Coord { x: enu.x, y: enu.y }
+        })
+        .collect();
+    if coords.first() != coords.last() {
+        coords.push(coords[0]);
+    }
+    Some(Polygon::new(LineString::new(coords), vec![]))
+}
+
 fn generate_trip(
     rng: &mut rand::rngs::SmallRng,
     points_tree: &mut RTree<Point>,
@@ -605,6 +632,7 @@ fn generate_trip(
     geo_mat: &AffineTransform3d,
     min_dist: f64,
     max_dist: f64,
+    clip_polygon: Option<&Polygon<f64>>,
 ) -> Option<Coord> {
     let mut attempt = 1;
     const MAX_ATTEMPTS: i32 = 256;
@@ -645,6 +673,15 @@ fn generate_trip(
                 console_log!("Out of attempts, snapping to {nearest_point_on_segment:?}");
                 nearest_point_on_segment
             };
+            if let Some(poly) = clip_polygon
+                && !poly.contains(&selected_point)
+            {
+                if attempt >= MAX_ATTEMPTS {
+                    return None;
+                }
+                attempt += 1;
+                continue;
+            }
             points_tree.insert(selected_point);
             // TODO: Route from here to home:
             // - Snap home point to network, include that distance in route length

@@ -43,6 +43,7 @@
       "http": "HTTP error {{req.status}}: {{req.statusText}}",
       "network": "Unknown network error",
       "no-home": "Set a home location",
+      "no-polygon": "Draw a play-area polygon",
       "tracking": "Lost tracking"
     },
     "generation-settings-dialog": {
@@ -71,10 +72,21 @@
     "password": "Password",
     "player": "Player Name",
     "port": "Port",
-    "set-home": "Set Home Location…",
+    "set-home": "Set Play Area…",
     "set-home-dialog": {
-      "label": "Set home location on map",
-      "save": "Save"
+      "center": "Generated center",
+      "clear": "Clear",
+      "hint": {
+        "polygon": "Tap to add corners. Tap the first point to close. Center is the centroid if it sits inside, otherwise the nearest vertex.",
+        "radius": "Center the map on home. Checks generate within the YAML radius."
+      },
+      "label": "Set play area on map",
+      "mode": {
+        "polygon": "Polygon",
+        "radius": "Center + radius"
+      },
+      "save": "Save",
+      "undo": "Undo"
     },
     "source-code": "Source code",
     "subtitle": "Connect to Server",
@@ -96,7 +108,12 @@
     "popup": {
       "requires-key": "Requires key {{trip.key_needed}}"
     },
-    "show-checked-locations": "Show/Hide Checked"
+    "show-checked-locations": "Show/Hide Checked",
+    "speed": {
+      "bike": "Cycling (3× range)",
+      "run": "Running (1.5× range)",
+      "walk": "Walking (1× range)"
+    }
   },
   "nav": {
     "connect": "Connect",

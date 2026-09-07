@@ -41,7 +41,7 @@
         <label for="password" data-i18n="connect.password">Password</label>
         <input id="password" maxlength="255" name="password" type="password">
         <button id="set-home" type="button" aria-haspopup="dialog" data-i18n="connect.set-home">
-          Set Home Location…
+          Set Play Area…
         </button>
         <button
           id="open-generation-settings"
@@ -88,9 +88,30 @@
       <dialog
         id="set-home-dialog"
         closedby="any"
-        aria-label="Set home location on map"
+        aria-label="Set play area on map"
         data-i18n="[aria-label]connect.set-home-dialog.label"
       >
+        <div class="set-home-toolbar">
+          <label>
+            <input checked id="area-mode-radius" name="area-mode" type="radio" value="radius">
+            <span data-i18n="connect.set-home-dialog.mode.radius">Center + radius</span>
+          </label>
+          <label>
+            <input id="area-mode-polygon" name="area-mode" type="radio" value="polygon">
+            <span data-i18n="connect.set-home-dialog.mode.polygon">Polygon</span>
+          </label>
+          <span id="polygon-tools" hidden>
+            <button id="polygon-undo" type="button" data-i18n="connect.set-home-dialog.undo">
+              Undo
+            </button>
+            <button id="polygon-clear" type="button" data-i18n="connect.set-home-dialog.clear">
+              Clear
+            </button>
+          </span>
+        </div>
+        <p id="set-home-hint" data-i18n="connect.set-home-dialog.hint.radius">
+          Center the map on home. Checks generate within the YAML radius.
+        </p>
         <div id="set-home-map" class="map-container"></div>
         <button id="save-home" data-i18n="connect.set-home-dialog.save" type="submit">Save</button>
       </dialog>

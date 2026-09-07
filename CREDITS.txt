@@ -1,3 +1,4 @@
+Speed-mode control icons (footprints, sport-shoe, bike) are from Lucide, Copyright (c) 2026 Lucide Icons and Contributors, licensed under the ISC License. https://lucide.dev/  https://github.com/lucide-icons/lucide/blob/main/LICENSE
 Original Archipelago imagery © 2022 by Krista Corkos and Christopher Wilson is licensed under Attribution-NonCommercial 4.0 International. To view a copy of this license, visit http://creativecommons.org/licenses/by-nc/4.0/
 Earth, map, pins, and filter icons © Fonticons, Inc. are licensed under Attribution 4.0 International. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/
 lawn, tree_and_bench, water_bottle, bicycle_rental, lock, and kerb-unspecified are from Temaki, and are licensed under Creative Commons Zero. To view a copy of this license, visit http://creativecommons.org/publicdomain/zero/1.0/
