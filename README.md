@@ -26,11 +26,11 @@ Once connected, your goal is to either collect "macguffin" letters, or to check 
 
 Any of:
 
-* Google Chrome version 114 or later
-* Microsoft Edge version 114 or later
-* Firefox version 125 or later
-* iOS version 17 or later
-* Safari version 17 or later
+- Google Chrome version 114 or later
+- Microsoft Edge version 114 or later
+- Firefox version 125 or later
+- iOS version 17 or later
+- Safari version 17 or later
 
 ## Web App Limitations
 

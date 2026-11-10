@@ -54,12 +54,10 @@ function genSoftwareLicenses() {
   const rust_packages = parseToml(
     readFileSync("gen/Cargo.toml", "utf-8"),
   ).dependencies;
-  Object.entries(rust_packages.valueOf() as object).forEach(
-    ([package_name, pkg], i) => {
-      if (i > 0) s += ", ";
-      s += `<a href="https://crates.io/crates/${package_name}/${pkg.version}" target="_blank">${package_name} ${pkg.version}</a>`;
-    },
-  );
+  Object.entries(rust_packages).forEach(([package_name, pkg], i) => {
+    if (i > 0) s += ", ";
+    s += `<a href="https://crates.io/crates/${package_name}/${pkg.version}" target="_blank">${package_name} ${pkg.version}</a>`;
+  });
   s += "</li>";
 
   return s;

@@ -92,12 +92,12 @@
     animation-timing-function: ease-in-out;
   }
   12.5% {
-    scale: 100%;
     opacity: 100%;
+    scale: 100%;
   }
   87.5% {
-    scale: 100%;
     opacity: 100%;
+    scale: 100%;
     animation-timing-function: linear;
   }
   to {
@@ -129,8 +129,8 @@
   }
   @keyframes victory {
     from {
-      scale: 100%;
       opacity: 100%;
+      scale: 100%;
       animation-timing-function: step-end;
     }
     to {
