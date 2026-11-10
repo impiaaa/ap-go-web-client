@@ -1,6 +1,6 @@
 import type { ConnectedPacket, Item } from "archipelago.js";
 import i18next from "i18next";
-import maplibregl from "maplibre-gl";
+import * as maplibregl from "maplibre-gl";
 import { saveConnectInfo, startTracking, stopTracking } from "./connect";
 import { checkLocations, getKeyProgress, moveGameState } from "./gameplay";
 import {
@@ -407,10 +407,7 @@ export class MyGeolocateControl
     }
   };
 
-  _onMoveStart = (event: {
-    geolocateSource: undefined | boolean;
-    0: undefined | ResizeObserverEntry;
-  }) => {
+  _onMoveStart = (event: any) => {
     if (!this._map) return;
     const fromResize = event?.[0] instanceof ResizeObserverEntry;
     if (!event.geolocateSource && !fromResize && !this._map.isZooming()) {

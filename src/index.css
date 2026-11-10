@@ -1,5 +1,5 @@
 @import "colors.css";
-@import "maplibre-gl";
+@import "maplibre-gl/dist/maplibre-gl.css";
 @import "@maplibre/maplibre-gl-geocoder";
 @import "connect.css";
 @import "dialog.css";

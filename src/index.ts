@@ -3,6 +3,7 @@ import "./index.css";
 import i18next from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import locI18next from "loc-i18next";
+import { setWorkerUrl } from "maplibre-gl";
 import { setUpConnectPage } from "./connect";
 import { setUpGameplay } from "./gameplay";
 import { DEFAULT_PAGE } from "./globals";
@@ -19,6 +20,13 @@ i18next.use(LanguageDetector).init({
   supportedLngs: ["en"],
 });
 const localize = locI18next.init(i18next);
+
+setWorkerUrl(
+  new URL(
+    "maplibre-gl/dist/maplibre-gl-worker.mjs",
+    import.meta.url,
+  ).toString(),
+);
 
 /* Page layout */
 

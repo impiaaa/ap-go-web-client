@@ -1,7 +1,8 @@
 import { type Hint, Item, itemClassifications } from "archipelago.js";
 import type GeoJSON from "geojson";
 import i18next from "i18next";
-import maplibregl, { type GeoJSONSource, type MapOptions } from "maplibre-gl";
+import type { GeoJSONSource, MapOptions } from "maplibre-gl";
+import * as maplibregl from "maplibre-gl";
 import { uniformInt } from "pure-rand/distribution/uniformInt";
 import { xoroshiro128plus } from "pure-rand/generator/xoroshiro128plus";
 import {
@@ -231,7 +232,7 @@ export function clearMarkers() {
   locations_geojson.features = [];
   game_map
     ?.getSource<GeoJSONSource>("locations")
-    ?.updateData({ removeAll: true }, false);
+    ?.updateData({ removeAll: true });
   location_features.clear();
 }
 
@@ -374,55 +375,43 @@ function lateSetUpMap() {
     setFogOfWarVisible(false);
   });
   client.room.on("locationsChecked", (locations) => {
-    game_map!.getSource<GeoJSONSource>("locations")?.updateData(
-      {
-        update: locations.map((location_id) => {
-          const feat = location_features.get(location_id);
-          if (feat?.properties) {
-            feat.properties.checked = true;
-          }
-          return {
-            addOrUpdateProperties: [{ key: "checked", value: true }],
-            id: location_id,
-          };
-        }),
-      },
-      false,
-    );
+    game_map!.getSource<GeoJSONSource>("locations")?.updateData({
+      update: locations.map((location_id) => {
+        const feat = location_features.get(location_id);
+        if (feat?.properties) {
+          feat.properties.checked = true;
+        }
+        return {
+          addOrUpdateProperties: [{ key: "checked", value: true }],
+          id: location_id,
+        };
+      }),
+    });
   });
   client.socket.on("locationInfo", (location_info) => {
-    game_map!.getSource<GeoJSONSource>("locations")?.updateData(
-      {
-        update: location_info.locations.map((item) => {
-          const feat = location_features.get(item.location);
-          const flags = getFlagsObjectFromNumber(item.flags);
-          if (feat?.properties) {
-            feat.properties.item = flags;
-          }
-          return {
-            addOrUpdateProperties: [{ key: "item", value: flags }],
-            id: item.location,
-          };
-        }),
-      },
-      false,
-    );
+    game_map!.getSource<GeoJSONSource>("locations")?.updateData({
+      update: location_info.locations.map((item) => {
+        const feat = location_features.get(item.location);
+        const flags = getFlagsObjectFromNumber(item.flags);
+        if (feat?.properties) {
+          feat.properties.item = flags;
+        }
+        return {
+          addOrUpdateProperties: [{ key: "item", value: flags }],
+          id: item.location,
+        };
+      }),
+    });
   });
   client.items.on("hintsInitialized", (hints) => {
-    game_map!.getSource<GeoJSONSource>("locations")?.updateData(
-      {
-        update: hints.map(hintReceived),
-      },
-      false,
-    );
+    game_map!.getSource<GeoJSONSource>("locations")?.updateData({
+      update: hints.map(hintReceived),
+    });
   });
   client.items.on("hintReceived", (hint) => {
-    game_map!.getSource<GeoJSONSource>("locations")?.updateData(
-      {
-        update: [hintReceived(hint)],
-      },
-      false,
-    );
+    game_map!.getSource<GeoJSONSource>("locations")?.updateData({
+      update: [hintReceived(hint)],
+    });
   });
 
   const marker_icons: [string, string, string | null, boolean?][] = [
@@ -520,25 +509,19 @@ export function updateCircleCenters(lng: number, lat: number) {
     feat.geometry.coordinates[1] = lat;
     feat.properties!.lat = lat;
   });
-  game_map
-    ?.getSource<GeoJSONSource>("circles")
-    ?.setData(circles_geojson, false);
+  game_map?.getSource<GeoJSONSource>("circles")?.setData(circles_geojson);
   fog_of_war_geojson.features.forEach((feat) => {
     feat.geometry.coordinates[0] = lng;
     feat.geometry.coordinates[1] = lat;
     feat.properties!.lat = lat;
   });
-  game_map
-    ?.getSource<GeoJSONSource>("fog_of_war")
-    ?.setData(fog_of_war_geojson, false);
+  game_map?.getSource<GeoJSONSource>("fog_of_war")?.setData(fog_of_war_geojson);
 }
 
 function updateCircleRadii() {
   circles_geojson.features[0].properties!.radius = getCollectionDistance();
   circles_geojson.features[1].properties!.radius = getScoutingDistance();
-  game_map
-    ?.getSource<GeoJSONSource>("circles")
-    ?.setData(circles_geojson, false);
+  game_map?.getSource<GeoJSONSource>("circles")?.setData(circles_geojson);
 }
 
 export function updateMapLocation(position: GeolocationPosition) {
@@ -710,9 +693,7 @@ export function setUpMapLocations() {
     }),
   );
   locations_geojson.features = Array.from(location_features.values());
-  game_map
-    ?.getSource<GeoJSONSource>("locations")
-    ?.setData(locations_geojson, false);
+  game_map?.getSource<GeoJSONSource>("locations")?.setData(locations_geojson);
 }
 
 function makePopup(location_id: number, props: LocationGeoJSON) {

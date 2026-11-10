@@ -5,7 +5,8 @@ import MaplibreGeocoder, {
 } from "@maplibre/maplibre-gl-geocoder";
 import init, { SubgraphSelection } from "@pkgs/gen";
 import i18next from "i18next";
-import maplibregl, { LngLat, type MapOptions } from "maplibre-gl";
+import * as maplibregl from "maplibre-gl";
+import { LngLat, type MapOptions } from "maplibre-gl";
 import {
   checkLocations,
   loadGame,
